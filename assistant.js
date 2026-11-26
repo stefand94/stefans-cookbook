@@ -1,8 +1,8 @@
 /*
   Ask Claude: chat with Claude about recipes and add the ones you like to the cookbook.
 
-  Keys stay in this browser. The Claude API key and GitHub token are read from the gym tracker's saved settings
-  (same site, stefand94.github.io, so the same localStorage), unless you paste your own into the panel's settings.
+  Keys stay in this browser. Paste the Claude API key and GitHub token into the panel's settings (⚙︎) once per
+  device; they're kept in localStorage and sent only to Anthropic and GitHub.
   The browser calls the Claude API directly with the official SDK (vendor/, bundled from @anthropic-ai/sdk), and
   saves a recipe by committing it to added-recipes.json in the cookbook repo, which app.js loads on every visit.
 
@@ -14,14 +14,12 @@
   const MODEL = "claude-haiku-5-5";
   const SDK_URL = "./vendor/anthropic-sdk-1.8.0.mjs";
   const REPO = { owner: "stefand94", repo: "stefans-cookbook", branch: "main", path: "added-recipes.json" };
-  const GYM_KEY = "gym-tracker:v1";
   const OWN_KEY = "cookbook:claude";
 
   // ---------- Keys ----------
 
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   const own = () => read(OWN_KEY);
-  const gym = () => read(GYM_KEY);
 
   function setOwn(patch) {
     const next = { ...own(), ...patch };
@@ -29,17 +27,8 @@
     try { localStorage.setItem(OWN_KEY, JSON.stringify(next)); } catch (e) { /* ignore */ }
   }
 
-  function claudeKey() {
-    if (own().key) return { value: own().key, from: "cookbook" };
-    const g = gym().ai && gym().ai.key;
-    return g ? { value: g, from: "gym" } : null;
-  }
-
-  function githubToken() {
-    if (own().token) return { value: own().token, from: "cookbook" };
-    const g = gym().settings && gym().settings.token;
-    return g ? { value: g, from: "gym" } : null;
-  }
+  const claudeKey = () => (own().key ? { value: own().key } : null);
+  const githubToken = () => (own().token ? { value: own().token } : null);
 
   // ---------- Talking to Claude ----------
 
@@ -503,14 +492,12 @@ ${list}`;
         save.disabled = false;
       }
     } }, "Save & check");
-    const sourceText = !current ? "Not set on this device."
-      : current.from === "gym" ? "Using the one saved in your gym tracker."
-      : "Using the one saved in the cookbook.";
+    const sourceText = current ? "Saved on this device." : "Not set on this device.";
     return el("section", {},
       el("h3", {}, label),
       el("p", { class: "small" + (current ? " ok" : "") }, (current ? "✓ " : "") + sourceText),
       el("div", { class: "row" }, field, save),
-      current && current.from === "cookbook" ? el("button", { type: "button", class: "ghost", onclick: () => { onClear(); renderSettings(); } }, "Remove (go back to the gym tracker's)") : null,
+      current ? el("button", { type: "button", class: "ghost", onclick: () => { onClear(); renderSettings(); } }, "Remove") : null,
       msg,
       help
     );
@@ -518,7 +505,7 @@ ${list}`;
 
   function renderSettings() {
     settings.replaceChildren(
-      el("p", {}, "Keys are kept only in this browser on this device. If the gym tracker is open in the same browser, the cookbook uses its keys; paste one here to use a different one."),
+      el("p", {}, "Keys are kept only in this browser on this device, and are sent only to Anthropic and GitHub. Paste them once on each device you use."),
       keyField({
         label: "Claude API key",
         current: claudeKey(),
@@ -536,8 +523,8 @@ ${list}`;
         onClear: () => setOwn({ token: "" }),
         help: el("p", { class: "small" },
           `Saving a recipe commits it to ${REPO.path} in ${REPO.owner}/${REPO.repo}. The token needs Contents: Read and write on that repo. `,
-          "Easiest: on GitHub, edit the gym tracker's fine-grained token (Settings → Developer settings → Fine-grained tokens) and add ",
-          el("b", {}, REPO.repo), " to its repositories."
+          "Create one on GitHub under Settings → Developer settings → Fine-grained tokens, with access to only ",
+          el("b", {}, REPO.repo), "."
         ),
       }),
       el("button", { type: "button", onclick: () => showSettings(false) }, "Back to chat")
