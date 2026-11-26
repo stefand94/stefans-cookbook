@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  const MODEL = "claude-opus-5-5";
+  const MODEL = "claude-haiku-5-5";
   const SDK_URL = "./vendor/anthropic-sdk-1.8.0.mjs";
   const REPO = { owner: "stefand94", repo: "stefans-cookbook", branch: "main", path: "added-recipes.json" };
   const GYM_KEY = "gym-tracker:v1";
@@ -200,13 +200,10 @@ ${list}`;
     let res;
     try {
       const c = await client(key.value.trim());
-      res = await c.beta.messages.create(
+      res = await c.messages.create(
         {
           model: MODEL,
           max_tokens: 16000,
-          // If a safety check declines, the API re-runs the request on the model Anthropic recommends instead.
-          betas: ["server-side-fallback-2026-07-01"],
-          fallbacks: "default",
           system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
           messages,
           output_config: { effort: "medium", format: { type: "json_schema", schema: schema() } },

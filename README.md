@@ -51,7 +51,7 @@ The **Ask Claude** button opens a chat for asking for recipes. Claude replies wi
 
 - Keys stay in the browser. The cookbook and the gym tracker are both on `stefand94.github.io`, so the cookbook uses the Claude API key and GitHub token you saved in the gym tracker. You can also paste others in the panel's settings (⚙︎). A gym tracker installed to the iPhone home screen keeps its own storage, so in Safari you may need to paste them once.
 - The GitHub token needs **Contents: Read and write** on `stefans-cookbook`. You can add that repo to the gym tracker's fine-grained token.
-- Model: `claude-opus-5-5` with server-side refusal fallback, set at the top of [`assistant.js`](assistant.js). The SDK is bundled in `vendor/` (built from `@anthropic-ai/sdk` 1.8.0, the gym tracker's version), so no CDN is involved.
+- Model: `claude-haiku-5-5`, set at the top of [`assistant.js`](assistant.js). The SDK is bundled in `vendor/` (built from `@anthropic-ai/sdk` 1.8.0, the gym tracker's version), so no CDN is involved.
 - To move a saved recipe into `recipes.js` (to add a diagram, say), copy it into the right section, drop its `section` field and remove it from `added-recipes.json`.
 - For testing without a key: `window.__cookbookClaudeMock = ({ system, messages }) => ({ reply, recipe })` answers instead of the API.
 
