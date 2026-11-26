@@ -1,8 +1,47 @@
-(function () {
+(async function () {
   "use strict";
 
   const book = window.COOKBOOK;
   const servingsState = {}; // recipe id -> current servings
+
+  // ---------- Recipes added from the app ----------
+  // Recipes saved with "Ask Claude" live in added-recipes.json (each one names its section). One that was just
+  // saved is also kept on this device until GitHub Pages has redeployed with it, so it shows straight away.
+
+  const PENDING_KEY = "cookbook:pending-recipes";
+
+  function readPending() {
+    try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || []; } catch (e) { return []; }
+  }
+
+  function writePending(list) {
+    try {
+      if (list.length) localStorage.setItem(PENDING_KEY, JSON.stringify(list));
+      else localStorage.removeItem(PENDING_KEY);
+    } catch (e) { /* ignore */ }
+  }
+
+  async function loadAdded() {
+    let saved = [];
+    try {
+      const res = await fetch("added-recipes.json", { cache: "no-store" });
+      if (res.ok) saved = (await res.json()).recipes || [];
+    } catch (e) { /* offline or opened from disk */ }
+    const have = new Set(saved.map((r) => r.id));
+    const pending = readPending().filter((r) => !have.has(r.id));
+    writePending(pending);
+    return [...saved, ...pending];
+  }
+
+  // Put a recipe into its section. Returns false if the section is unknown or the id is taken.
+  function place(recipe) {
+    const section = book.sections.find((s) => s.id === recipe.section) || book.sections.find((s) => s.id === "mains");
+    if (!section || book.sections.some((s) => s.recipes.some((r) => r.id === recipe.id))) return false;
+    section.recipes.push({ ...recipe, added: true });
+    return section;
+  }
+
+  for (const r of await loadAdded()) place(r);
 
   // ---------- Quantity formatting ----------
 
@@ -178,14 +217,15 @@
     );
   }
 
-  function renderRecipe(recipe) {
+  // `preview` is a recipe Claude has suggested but that isn't in the book yet: no link, no cook mode.
+  function renderRecipe(recipe, preview = false) {
     servingsState[recipe.id] = recipe.servings;
 
     const tbody = el("tbody");
     const count = el("output", { class: "count", "aria-live": "polite" }, String(recipe.servings));
     const yieldEl = recipe.yield ? el("span", { class: "yield" }) : null;
 
-    const ticks = loadTicks(recipe.id);
+    const ticks = preview ? { on: false, ingredients: new Set(), steps: new Set() } : loadTicks(recipe.id);
 
     // Reflect cook mode and ticks onto the ingredient rows and method steps.
     const paint = () => {
@@ -261,12 +301,12 @@
       el("button", { type: "button", class: "step", "aria-label": "More servings", onclick: () => change(1) }, "+"),
       reset,
       yieldEl,
-      el("span", { class: "cook-controls" }, resetTicks, cookBtn),
-      "wakeLock" in navigator ? null : el("span", { class: "wake-note" }, "Your screen may still sleep on this device.")
+      preview ? null : el("span", { class: "cook-controls" }, resetTicks, cookBtn),
+      preview || "wakeLock" in navigator ? null : el("span", { class: "wake-note" }, "Your screen may still sleep on this device.")
     );
 
     const details = el(
-      "details", { class: "recipe", id: recipe.id },
+      "details", preview ? { class: "recipe preview" } : { class: "recipe", id: recipe.id },
       el("summary", {},
         el("span", { class: "recipe-title" },
           el("span", { class: "recipe-name" }, recipe.name),
@@ -301,6 +341,8 @@
       )
     );
 
+    if (preview) { update(); return details; }
+
     details.addEventListener("toggle", () => {
       if (details.open) history.replaceState(null, "", "#" + recipe.id);
     });
@@ -330,7 +372,7 @@
       el("summary", {}, el("h2", {}, section.name), el("span", { class: "section-meta" }, meta)),
       el("div", { class: "section-body" },
         section.blurb ? el("p", { class: "section-blurb" }, section.blurb) : null,
-        section.recipes.map(renderRecipe),
+        section.recipes.map((r) => renderRecipe(r)),
         section.ideas
           ? el("ul", { class: "ideas" }, section.ideas.map((i) => el("li", {}, el("strong", {}, i.name), " ", rich(i.text))))
           : null,
@@ -407,4 +449,26 @@
   }
   window.addEventListener("hashchange", openFromHash);
   openFromHash();
+
+  // ---------- For the Ask Claude panel (assistant.js) ----------
+
+  window.Cookbook = {
+    book,
+    hasId: (id) => !!recipeNames[id],
+    preview: (recipe) => renderRecipe(recipe, true),
+    // Show a recipe that has just been saved to the repo, and remember it here until the site redeploys.
+    add(recipe) {
+      const section = place(recipe);
+      if (!section) return false;
+      recipeNames[recipe.id] = recipe.name;
+      writePending([...readPending(), recipe]);
+      const fresh = renderSection(section);
+      document.getElementById("section-" + section.id).replaceWith(fresh);
+      applySearch(search.value);
+      history.pushState(null, "", "#" + recipe.id);
+      openFromHash();
+      return true;
+    },
+  };
+  document.dispatchEvent(new Event("cookbook:ready"));
 })();
