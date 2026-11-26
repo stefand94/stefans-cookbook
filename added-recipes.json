@@ -1,3 +1,74 @@
 {
-  "recipes": []
+  "recipes": [
+    {
+      "section": "sauces",
+      "id": "miso-soy-honey-marinade",
+      "name": "Miso, Soy & Honey Marinade",
+      "servings": 2,
+      "kcal": 30,
+      "ingredients": [
+        {
+          "item": "White (shiro) miso paste",
+          "qty": 5,
+          "unit": "ml"
+        },
+        {
+          "item": "Rice wine vinegar",
+          "qty": 10,
+          "unit": "ml"
+        },
+        {
+          "item": "Soy sauce",
+          "qty": 15,
+          "unit": "ml"
+        },
+        {
+          "item": "Honey",
+          "qty": 10,
+          "unit": "ml"
+        }
+      ],
+      "method": [
+        "Whisk the miso with the rice wine vinegar first until smooth, so the paste doesn't stay lumpy.",
+        "Whisk in the soy sauce and honey until combined.",
+        "Coat the food and marinate in the fridge: 30 minutes to 1 hour for salmon or other fish, 1–4 hours for chicken, 20–30 minutes for tofu or aubergine.",
+        "Wipe off most of the excess before cooking so it doesn't burn. Keep the leftover marinade in the bowl.",
+        "Cook in the air fryer at 200°C (salmon 8–10 minutes, chicken thigh pieces 14–16 minutes), or roast at 200°C fan, or cook under a hot grill.",
+        "Brush the leftover marinade over the food for the last 2–3 minutes of cooking for a sticky glaze. Don't use marinade that has touched raw meat unless it gets at least 2 minutes of cooking."
+      ],
+      "uses": [
+        "Marinade",
+        "Glaze"
+      ],
+      "kcalNote": "Marinade only, assuming it all clings to the food.",
+      "blurb": "A quick, sweet-salty miso marinade that caramelises nicely on salmon, chicken, aubergine or tofu.",
+      "yield": {
+        "qty": 40,
+        "unit": "ml"
+      },
+      "notes": [
+        {
+          "label": "Tip",
+          "text": "The honey and miso catch quickly. If the top darkens before the food is cooked through, loosely cover it with foil."
+        },
+        {
+          "label": "Swap",
+          "text": "Use mirin instead of honey for a lighter, more Japanese-style sweetness. For more of a kick, add 1 grated garlic clove and 5 ml grated ginger."
+        },
+        {
+          "label": "Make ahead",
+          "text": "Keeps in a sealed jar in the fridge for up to 1 week."
+        }
+      ],
+      "serveWith": {
+        "title": "Good with",
+        "items": [
+          "[[smashed-cucumber-salad]]",
+          "[[cucumber-pickle]]",
+          "[[charred-hispi-cabbage]]",
+          "Steamed rice and sesame seeds"
+        ]
+      }
+    }
+  ]
 }
